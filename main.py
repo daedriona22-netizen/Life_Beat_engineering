@@ -1,46 +1,55 @@
-def clean_heartrate_data(data: list) -> tuple:
-    """
-    Clean raw heart-rate data by removing malformed or impossible values.
-    """
-    clean_data = []
-    removed_values = []
-    for item in data:
-           item = item.strip()
-    if item.isdigit():clean_data.append(item)
-    else: removed_values.append(item) 
-    return (clean_data, removed_values)
+import cleaner  
 
+def clean_imports(file_path):
+    #open the file and read the data into a list
+    with open(file_path, 'r') as file:
+        line = file.readline()
 
-def average(data: list) -> float:
-    """
-    Calculate average of a list of integers using a for-loop. Assumes data is clean.
-    """
-    total = 0
-    for item in data:
-        total = total + int(item)
-        avg = total / len(data) 
-    return round(avg, 2)
+    imports = []
+    other_lines = []
+    # sperate import from the rest of the code 
+    for line in line:
+        if line.startswith("import") or line.startswith("from"):
+            imports.append(line)
+        else:
+            other_lines.append(line)
+        used_code = "".join(other_lines)
+        clean_imports = []
+     # keep only the import statements that are used in the code
+        for imp in imports:
+            name = imp.replace("import", "").strip()
+            if name in used_code:
+                clean_imports.append(imp)
+     #combine back the cleaned imports with the rest of the code
+    new_code = clean_imports + ["\n"] + other_lines
+    #overwrite the original file with the cleaned code
+    with open(file_path, 'w') as file:
+        file.writelines(new_code)
+        print("import cleaned successfully")
 
+import stastical 
+import data # this is the data file that contains the heart rate data for all the phases. I am using this file to test my code and make sure it is working correctly. I will be using this file to run my code and see if it is able to clean the data and calculate the average, median, and range correctly. I will also be using this file to test my rolling average function once I have implemented it.
+import cleaner # this is the cleaner file that contains the function to clean the heart rate data. I am using this file to clean the data before calculating the average, median, and range. I will be using this file to test my clean_heartrate_data function and make sure it is able to remove any invalid values from the data correctly.
 
-def median(data: list) -> float:
-    """
-    """
-    sorted_data= sorted(data)
-    mid =len(sorted_data) // 2
-    if len(sorted_data) % 2 == 0:
-        median_data =(sorted_data [mid - 1] + sorted_data[mid]) / 2
-    else:
-        median_data = sorted_data[mid]  
-    return round(median_data, 2)
+def average(data_list:list)-> float:
+    cleaned_data = cleaner.clean_heartrate_data(data_list)
+    return stastical.average(cleaned_data)
+result = average(data.numbers)
 
- 
-def range(data: list) -> float:
-    """
-    """
-    print("data:" , sorted_data)
-    sorted_data = sorted([float(x) for x in data])
-    range_data = (sorted_data[-1]) - (sorted_data[0])
-    return round(range_data, 2)
+print("average;", result)
+
+def median(data_list:list)-> float:
+    cleaned_data = cleaner.clean_heartrate_data(data_list)
+    return stastical.median(cleaned_data)
+result = median(data.numbers)
+print("median;", result)
+
+def range(data_list:list)-> float:
+    cleaned_data = cleaner.clean_heartrate_data(data_list)
+    return stastical.range(cleaned_data)    
+result = range(data.numbers)
+print("range;", result)
+
 
 # Why is my range showing up as 0? I have tried to convert the data to integers but it is still showing up as 0. I have also tried to print out the sorted data and it looks correct, but the range is still 0. I am not sure what I am doing wrong.
 # I tryied changing the sorted data to a list of floats instead of integers, 
@@ -73,7 +82,7 @@ def run(file: str):
 
 
     # Use `clean_heartrate_data` to clean the data and remove invalid entries
-    cleaned_list, removed_values = clean_heartrate_data(data)
+    cleaned_list, removed_values = clean_imports(data)
     for item in removed_values:
         print(f"removed invalid values: {item}")
         for item in cleaned_list:
@@ -87,13 +96,20 @@ def run(file: str):
     print(f"Data quality measure: {len(cleaned_list)}/{len(data)} valid values")
 
     # print out your descriptive statistics to the console
-    print(f"Average: {avg}")
-    print(f"Median: {med}")
-    print(f"Range: {rng}")
+    import data
+    import cleaner
+    import
+
+    numbers = clean.clean_data(data.numbers)
+    print("count;", len(numbers)
+    print("min;", min(numbers))
+    print("max;", max(numbers))
+    print(f"Average: {statistics.mean(numbers)}")
+    print(f"Median: {statistics.median(numbers)}")
+    print(f"Range: {max(numbers) - min(numbers)}")
 
 if __name__ == "__main__":
     run ("data/phase0.txt")
     run ("data/phase1.txt")
     run("data/phase2.txt")
     run ("data/phase3.txt")
- 
